@@ -192,13 +192,7 @@ function vueSeance() {
       <button class="bouton" data-a="commencer">Commencer une séance</button>
       ${rappel}`;
   }
-  const lignes = s.entrees.map((en) => {
-    const e = ex(en.exId);
-    return `<button class="ligne" data-a="editer" data-id="${en.id}">
-      ${pastille(en.ressenti)}
-      <div class="corps"><div class="titre">${esc(e ? e.nom : "?")}</div><div class="detail">${esc(e ? txtPerf(e, en) : "")}</div></div>
-      <span class="chevron"></span></button>`;
-  }).join("");
+  const lignes = s.entrees.map((en, i) => ligneOrdonnee(s, "enCours", en, i, "editer")).join("");
   const min = Math.round((Date.now() - new Date(s.date)) / 60000);
   return `
     <h1>Séance en cours</h1>
@@ -215,6 +209,33 @@ function vueSeance() {
 document.addEventListener("input", (ev) => {
   if (ev.target.id === "noteSeance" && E.enCours) { E.enCours.note = ev.target.value; sauver(); }
 });
+
+/** Ligne d'entrée numérotée, avec flèches pour la déplacer dans la séance. */
+function ligneOrdonnee(s, cible, en, i, action) {
+  const e = ex(en.exId);
+  const n = s.entrees.length;
+  return `<div class="ligne-ordre">
+    <span class="numero">${i + 1}</span>
+    <button class="ligne" data-a="${action}" data-s="${s.id}" data-id="${en.id}">${pastille(en.ressenti)}
+      <div class="corps"><div class="titre">${esc(e ? e.nom : "?")}</div><div class="detail">${e ? esc(txtPerf(e, en)) : ""}${action === "editerPasse" && en.note ? " · " + esc(en.note) : ""}</div></div>
+      <span class="chevron"></span></button>
+    ${n > 1 ? `<div class="fleches">
+      <button data-a="deplacer" data-c="${cible}" data-id="${en.id}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Monter">▲</button>
+      <button data-a="deplacer" data-c="${cible}" data-id="${en.id}" data-d="1" ${i === n - 1 ? "disabled" : ""} aria-label="Descendre">▼</button>
+    </div>` : ""}
+  </div>`;
+}
+
+actions.deplacer = (d) => {
+  const s = d.c === "enCours" ? E.enCours : E.seances.find((x) => x.id === d.c);
+  if (!s) return;
+  const i = s.entrees.findIndex((x) => x.id === d.id);
+  const j = i + (+d.d);
+  if (i < 0 || j < 0 || j >= s.entrees.length) return;
+  [s.entrees[i], s.entrees[j]] = [s.entrees[j], s.entrees[i]];
+  sauver();
+  if (d.c === "enCours") rendre(); else actions.voirSeance({ id: s.id }, true);
+};
 
 actions.commencer = () => {
   E.enCours = { id: uid(), date: new Date().toISOString(), entrees: [], note: "" };
@@ -473,22 +494,17 @@ function vueHistorique() {
   return html + `</div>`;
 }
 
-actions.voirSeance = (d) => {
+actions.voirSeance = (d, garder) => {
   const s = E.seances.find((x) => x.id === d.id);
   if (!s) { fermer(); return; }
   const duree = s.fin ? Math.round((new Date(s.fin) - new Date(s.date)) / 60000) : null;
   ouvrir(`<div class="entete"><h3>${esc(jour(s.date))}</h3><button class="lien" data-a="fermer">Fermer</button></div>
     <div class="consigne">${duree ? duree + " min · " : ""}${s.entrees.length} exercice${s.entrees.length > 1 ? "s" : ""}</div>
     ${s.note ? `<div class="carte">${esc(s.note)}</div>` : ""}
-    <div class="liste">${s.entrees.map((en) => {
-      const e = ex(en.exId);
-      return `<button class="ligne" data-a="editerPasse" data-s="${s.id}" data-id="${en.id}">${pastille(en.ressenti)}
-        <div class="corps"><div class="titre">${esc(e?.nom || "?")}</div><div class="detail">${e ? esc(txtPerf(e, en)) : ""}${en.note ? " · " + esc(en.note) : ""}</div></div>
-        <span class="chevron"></span></button>`;
-    }).join("")}</div>
+    <div class="liste">${s.entrees.map((en, i) => ligneOrdonnee(s, s.id, en, i, "editerPasse")).join("")}</div>
     <div style="height:14px"></div>
     <button class="bouton second" data-a="copierSeance" data-id="${s.id}">Copier la séance</button>
-    <button class="bouton danger" data-a="supprimerSeance" data-id="${s.id}">Supprimer la séance</button>`);
+    <button class="bouton danger" data-a="supprimerSeance" data-id="${s.id}">Supprimer la séance</button>`, garder);
 };
 
 actions.editerPasse = (d) => {
@@ -504,9 +520,9 @@ actions.copierSeance = async (d) => {
   if (!s) return;
   const lignes = ["Séance du " + jour(s.date) + " (appli Séances)", ""];
   if (s.note) lignes.push("Note de séance : " + s.note, "");
-  for (const en of s.entrees) {
+  for (const [i, en] of s.entrees.entries()) {
     const e = ex(en.exId);
-    lignes.push("- " + (e ? e.nom + " (" + txtPerf(e, en) + (en.ressenti ? ", " + RESSENTIS[en.ressenti].nom.toLowerCase() : "") + ")" : "?") + (en.note ? " : " + en.note : ""));
+    lignes.push((i + 1) + ". " + (e ? e.nom + " (" + txtPerf(e, en) + (en.ressenti ? ", " + RESSENTIS[en.ressenti].nom.toLowerCase() : "") + ")" : "?") + (en.note ? " : " + en.note : ""));
   }
   const texte = lignes.join("\n");
   try { await navigator.clipboard.writeText(texte); toast("Séance copiée : colle-la à Claude"); }

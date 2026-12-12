@@ -1,5 +1,5 @@
 // Cache hors ligne. Changer VERSION à chaque mise à jour pour que l'iPhone la récupère.
-const VERSION = "seances-5";
+const VERSION = "seances-6";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "exercices.js", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
