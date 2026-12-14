@@ -521,7 +521,7 @@ actions.editerPasse = (d) => {
 actions.copierSeance = async (d) => {
   const s = E.seances.find((x) => x.id === d.id);
   if (!s) return;
-  const lignes = ["Séance du " + jour(s.date) + " (appli Séances)", ""];
+  const lignes = ["Séance du " + jour(s.date) + " (appli Fonte)", ""];
   if (s.note) lignes.push("Note de séance : " + s.note, "");
   for (const [i, en] of s.entrees.entries()) {
     const e = ex(en.exId);
@@ -623,7 +623,7 @@ actions.ficheArchive = () => {
 };
 
 actions.exporter = async () => {
-  const nom = "Séances " + new Date().toISOString().slice(0, 10) + ".json";
+  const nom = "Fonte " + new Date().toISOString().slice(0, 10) + ".json";
   const blob = new Blob([JSON.stringify(E, null, 1)], { type: "application/json" });
   const fichier = new File([blob], nom, { type: "application/json" });
   try {
