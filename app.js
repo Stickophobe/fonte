@@ -11,6 +11,9 @@ const RESSENTIS = [
   { n: 4, nom: "Difficile" },
   { n: 5, nom: "Impossible" },
 ];
+// Niveaux proposés à la saisie (14/12) : facile, OK, difficile. Très facile et impossible
+// restent lisibles dans l'historique, mais ne se choisissent plus.
+const RESSENTIS_SAISIE = [2, 3, 4];
 const PAS_SERIE = { reps: 1, secondes: 5, minutes: 1 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -368,7 +371,7 @@ function editeur() {
     ${avecCharge ? (e.deuxCotes ? [["g", "Gauche"], ["d", "Droite"]].map(([k, t]) => compteur(e, t, b.charge?.[k], k)).join("") : compteur(e, e.unite === "kg" ? "Charge" : "Niveau", b.charge, "")) : ""}
     <div class="bloc">
       <div class="etiquette"><span>Ressenti</span></div>
-      <div class="ressentis">${RESSENTIS.slice(1).map((r) => `<button class="${b.ressenti === r.n ? "choisi" : ""}" data-a="ressenti" data-n="${r.n}">${pastille(r.n)}${r.nom}</button>`).join("")}</div>
+      <div class="ressentis">${RESSENTIS_SAISIE.map((n) => RESSENTIS[n]).map((r) => `<button class="${b.ressenti === r.n ? "choisi" : ""}" data-a="ressenti" data-n="${r.n}">${pastille(r.n)}${r.nom}</button>`).join("")}</div>
     </div>
     <div class="bloc">
       <div class="etiquette"><span>Note (facultatif)</span></div>

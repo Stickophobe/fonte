@@ -117,7 +117,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: 
 .compteur input { flex: 1; min-width: 0; text-align: center; font-size: 28px; font-weight: 700; border: 0; background: transparent; font-variant-numeric: tabular-nums; }
 .compteur .unite { color: var(--doux); }
 
-.ressentis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ressentis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .ressentis button { padding: 10px 2px; border-radius: 12px; background: var(--fond); font-size: 12px; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ressentis button .pastille { width: 16px; height: 16px; }
 .ressentis button.choisi { outline: 2px solid var(--texte); background: var(--carte); font-weight: 700; }
