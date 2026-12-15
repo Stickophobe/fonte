@@ -1,5 +1,5 @@
 // Cache hors ligne. Changer VERSION à chaque mise à jour pour que l'iPhone la récupère.
-const VERSION = "fonte-2";
+const VERSION = "fonte-3";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "exercices.js", "actualiser.js", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"];
 // Sans cache HTTP : GitHub Pages sert tout avec « max-age=600 », et un simple fetch pouvait
 // renvoyer l'ancien code pendant dix minutes, voire le remettre dans le cache hors ligne.
