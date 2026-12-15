@@ -687,6 +687,3 @@ if (E.enCours) onglet = "seance";
 rendre();
 setInterval(() => { if (onglet === "seance" && E.enCours && feuille.hidden && document.activeElement?.id !== "noteSeance") rendre(); }, 60000);
 
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
-}
